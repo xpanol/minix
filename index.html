@@ -301,7 +301,6 @@ function release(){
  if(!drag)return;
  var d=drag, complete;
  if(!d.moved){complete=true}
- else if(window.innerHeight>window.innerWidth){var fromTop=d.C.y===0;complete=fromTop?d.P.y>H*0.5:d.P.y<H*0.5}
  else if(d.dir>0){complete=d.P.x<W*0.5}
  else {complete=d.P.x>W*0.5}
  animateTo(d, complete);
@@ -311,7 +310,7 @@ function topAlignZoom(){if(Z.s<=1.001)return;Z.y=-Z.s*Y0;Z.x=(SW-Z.s*W)/2-Z.s*X0
 function animateTo(d,complete){
  var wasBottom=Z.s>1.001 && (Z.s*(Y0+H)+Z.y <= SH+12);
  var from={x:d.P.x,y:d.P.y};
- var portraitT=window.innerHeight>window.innerWidth;var to = complete ? (portraitT ? (d.C.y===0 ? {x:d.C.x,y:H*1.9} : {x:d.C.x,y:-H*0.9}) : (d.dir>0 ? {x:-W*0.9,y:H} : {x:W*1.9,y:H})) : d.C;
+ var to = complete ? (d.dir>0 ? {x:-W*0.9,y:d.C.y} : {x:W*1.9,y:d.C.y}) : d.C;
  var t0=performance.now(), D=(window.FASTNAV?170:520);
  anim=true;
  function step(now){
@@ -366,7 +365,7 @@ stage.addEventListener('pointerdown',function(e){
  lastTap=now;
  if(Z.s>1.001){pan=p;return}
  if(anim)return;
- var dir=pg.x>W*0.5?1:-1; startDrag(dir,pg.x,pg.y); dragId=e.pointerId; if(drag){drag.s0={x:p.x,y:p.y};var fx=pg.x/W,fy=pg.y/H;drag.corner=((fx<0.25||fx>0.75)&&(fy<0.25||fy>0.75))}
+ var dir=pg.x>W*0.5?1:-1; startDrag(dir,pg.x,pg.y); dragId=e.pointerId; if(drag){drag.s0={x:p.x,y:p.y};var fx=pg.x/W,fy=pg.y/H;drag.corner=((fx<0.3||fx>0.7)&&(fy<0.35||fy>0.65))}
 });
 stage.addEventListener('pointermove',function(e){
  if(!PTS[e.pointerId])return; var p=rel(e); PTS[e.pointerId]=p;
@@ -375,7 +374,7 @@ stage.addEventListener('pointermove',function(e){
  if(pan&&Z.s>1.001){Z.x+=p.x-pan.x;Z.y+=p.y-pan.y;pan=p;clampZ();render();return}
  if(drag&&e.pointerId===dragId){
   // Solo se pasa página con gesto horizontal: si el dedo se mueve sobre todo en vertical, se cancela
-  if(!drag.locked&&drag.s0){var ddx=p.x-drag.s0.x,ddy=p.y-drag.s0.y;if(Math.hypot(ddx,ddy)>10){var portrait=window.innerHeight>window.innerWidth;var prim=portrait?Math.abs(ddy):Math.abs(ddx),sec=portrait?Math.abs(ddx):Math.abs(ddy);if(!drag.corner||prim<sec){drag=null;dragId=null;render();return}drag.locked=true}}
+  if(!drag.locked&&drag.s0){var ddx=p.x-drag.s0.x,ddy=p.y-drag.s0.y;if(Math.hypot(ddx,ddy)>10){var prim=Math.abs(ddx),sec=Math.abs(ddy);if(!drag.corner||prim<sec){drag=null;dragId=null;render();return}drag.locked=true}}
   if(drag)move(p.x-X0,p.y-Y0);
 }
 });
