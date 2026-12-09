@@ -1,0 +1,2 @@
+Para cambiar el libro: sustituye libro.pdf por el nuevo (mismo nombre). No hace falta tocar index.html.
+To change the book: replace libro.pdf with the new one (same name). No need to edit index.html.
